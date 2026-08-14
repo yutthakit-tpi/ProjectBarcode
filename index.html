@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ภาพรวมโครงการ Barcode Scanner สำหรับ Store verification ก่อนส่ง Maximo">
+  <title>Barcode Scanner — Project Overview</title>
+  <style>
+    :root {
+      --navy: #16324f;
+      --blue: #2563a6;
+      --cyan: #0e7490;
+      --green: #157a58;
+      --amber: #b26a00;
+      --red: #b33a3a;
+      --ink: #18212b;
+      --muted: #5d6b78;
+      --line: #d8e1e8;
+      --paper: #ffffff;
+      --surface: #f4f7f9;
+      --soft-blue: #eaf2fa;
+      --soft-green: #e8f5ef;
+      --soft-amber: #fff4df;
+      --soft-red: #fbeaea;
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(22, 50, 79, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--surface);
+      font-family: "Leelawadee UI", Tahoma, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+
+    a { color: inherit; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar-inner {
+      width: min(1180px, calc(100% - 32px));
+      min-height: 64px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 800;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--navy);
+      border-radius: 9px;
+      font-size: 15px;
+      letter-spacing: -1px;
+    }
+
+    .nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav a {
+      padding: 8px 10px;
+      color: var(--muted);
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .nav a:hover { color: var(--navy); background: var(--soft-blue); }
+
+    main { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
+
+    .hero {
+      margin: 24px 0 18px;
+      padding: clamp(28px, 5vw, 56px);
+      color: #fff;
+      background: var(--navy);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero::after {
+      content: "QR";
+      position: absolute;
+      right: clamp(24px, 7vw, 72px);
+      top: 50%;
+      translate: 0 -50%;
+      color: rgba(255, 255, 255, 0.07);
+      font-size: clamp(110px, 20vw, 230px);
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -14px;
+    }
+
+    .hero-content { position: relative; z-index: 1; max-width: 760px; }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #a8d7eb;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      margin-bottom: 14px;
+      font-size: clamp(34px, 6vw, 64px);
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+    }
+
+    .hero-lead {
+      max-width: 720px;
+      margin-bottom: 24px;
+      color: #d7e5ef;
+      font-size: clamp(17px, 2vw, 21px);
+    }
+
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 5px 11px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      color: #f3f8fb;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .metric, .card, .diagram-card, .phase {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .metric { padding: 18px; }
+
+    .metric strong {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--navy);
+      font-size: 28px;
+      line-height: 1.2;
+    }
+
+    .metric span { color: var(--muted); font-size: 14px; }
+
+    .simple-flow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .simple-step {
+      min-height: 164px;
+      padding: 19px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .step-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .step-no {
+      width: 32px;
+      height: 32px;
+      flex: 0 0 32px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--blue);
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .simple-step h3 { margin: 0; color: var(--navy); font-size: 17px; }
+    .simple-step p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .flow-note {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-top: 14px;
+      padding: 16px 18px;
+      color: #274c3e;
+      background: var(--soft-green);
+      border: 1px solid #b9ddcd;
+      border-radius: 12px;
+    }
+
+    .flow-note strong { white-space: nowrap; }
+    .flow-note p { margin: 0; }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .compare-card {
+      padding: 21px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--muted);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .compare-card.new {
+      border-top-color: var(--green);
+      background: var(--soft-green);
+    }
+
+    .compare-card h3 { margin-bottom: 8px; color: var(--navy); font-size: 19px; }
+    .compare-card p { margin-bottom: 0; color: var(--muted); }
+
+    .compare-list {
+      margin: 14px 0 0;
+      padding-left: 20px;
+      color: var(--muted);
+    }
+
+    .compare-list li + li { margin-top: 7px; }
+
+    .change-banner {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 16px 18px;
+      color: var(--navy);
+      background: var(--soft-blue);
+      border: 1px solid #bfd2e4;
+      border-radius: 12px;
+    }
+
+    .change-banner .arrow {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--blue);
+      border-radius: 10px;
+      font-weight: 900;
+    }
+
+    .change-banner p { margin: 0; }
+
+    section { margin: 46px 0; scroll-margin-top: 86px; }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 24px;
+      margin-bottom: 16px;
+    }
+
+    .section-head h2 {
+      margin-bottom: 4px;
+      color: var(--navy);
+      font-size: clamp(25px, 4vw, 36px);
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+    }
+
+    .section-head p { margin: 0; color: var(--muted); max-width: 680px; }
+
+    .tag {
+      display: inline-flex;
+      padding: 5px 9px;
+      color: var(--blue);
+      background: var(--soft-blue);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+    .card { padding: 21px; }
+
+    .card .number {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+      color: #fff;
+      background: var(--blue);
+      border-radius: 10px;
+      font-weight: 900;
+    }
+
+    .card:nth-child(2) .number { background: var(--green); }
+    .card:nth-child(3) .number { background: var(--amber); }
+
+    .card h3 { margin-bottom: 6px; color: var(--navy); font-size: 19px; }
+    .card p { margin-bottom: 0; color: var(--muted); font-size: 15px; }
+
+    .diagram-card { padding: clamp(14px, 3vw, 26px); overflow: auto; }
+    .diagram-card + .diagram-card { margin-top: 14px; }
+
+    .diagram-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .diagram-title h3 { margin: 0; color: var(--navy); font-size: 18px; }
+
+    .mermaid {
+      min-width: 680px;
+      padding: 10px 0;
+      text-align: center;
+      font-family: inherit;
+    }
+
+    .rules {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .rule {
+      min-height: 126px;
+      padding: 20px;
+      border-left: 5px solid var(--blue);
+      background: var(--paper);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .rule.warn { border-color: var(--amber); background: var(--soft-amber); }
+    .rule.safe { border-color: var(--green); background: var(--soft-green); }
+    .rule.danger { border-color: var(--red); background: var(--soft-red); }
+    .rule strong { display: block; margin-bottom: 5px; color: var(--navy); }
+    .rule p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .stack-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .stack-table th, .stack-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .stack-table th { width: 25%; color: var(--navy); background: #eef3f7; }
+    .stack-table tr:last-child th, .stack-table tr:last-child td { border-bottom: 0; }
+    .stack-table td { color: var(--muted); }
+
+    .phases { display: grid; gap: 10px; }
+
+    .phase {
+      display: grid;
+      grid-template-columns: 110px minmax(180px, 0.8fr) 2fr;
+      gap: 18px;
+      align-items: start;
+      padding: 17px 19px;
+    }
+
+    .phase-code { color: var(--blue); font-weight: 900; }
+    .phase h3 { margin: 0; color: var(--navy); font-size: 17px; }
+    .phase p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .notice {
+      padding: 20px;
+      color: #573700;
+      background: var(--soft-amber);
+      border: 1px solid #e9c980;
+      border-radius: var(--radius);
+    }
+
+    .notice strong { display: block; margin-bottom: 5px; }
+
+    footer {
+      width: min(1180px, calc(100% - 32px));
+      margin: 52px auto 24px;
+      padding-top: 20px;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    @media (max-width: 880px) {
+      .topbar-inner { align-items: flex-start; flex-direction: column; padding: 12px 0; gap: 8px; }
+      .nav { width: 100%; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .compare-grid { grid-template-columns: 1fr; }
+      .rules { grid-template-columns: 1fr; }
+      .phase { grid-template-columns: 82px 1fr; }
+      .phase p { grid-column: 2; }
+    }
+
+    @media (max-width: 560px) {
+      main, .topbar-inner, footer { width: min(100% - 20px, 1180px); }
+      .hero { margin-top: 10px; border-radius: 16px; }
+      .hero::after { display: none; }
+      .metrics { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .metric { padding: 14px; }
+      .metric strong { font-size: 23px; }
+      .flow-note { flex-direction: column; gap: 4px; }
+      .change-banner { grid-template-columns: 1fr; }
+      section { margin: 34px 0; }
+      .section-head { align-items: flex-start; flex-direction: column; gap: 8px; }
+      .stack-table, .stack-table tbody, .stack-table tr, .stack-table th, .stack-table td { display: block; width: 100%; }
+      .stack-table tr { border-bottom: 1px solid var(--line); }
+      .stack-table tr:last-child { border-bottom: 0; }
+      .stack-table th, .stack-table td { border-bottom: 0; padding: 10px 14px; }
+      .stack-table td { padding-top: 2px; }
+      .phase { grid-template-columns: 1fr; gap: 4px; }
+      .phase p { grid-column: 1; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .topbar { position: static; }
+      .nav { display: none; }
+      main, footer { width: 100%; }
+      .hero, .metric, .simple-step, .card, .diagram-card, .phase, .stack-table { box-shadow: none; break-inside: avoid; }
+      section { break-before: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark">QR</span> Barcode Scanner</div>
+      <nav class="nav" aria-label="เมนูภาพรวมโครงการ">
+        <a href="#how-it-works">วิธีใช้งาน</a>
+        <a href="#ifs-change">เดิม vs ใหม่</a>
+        <a href="#scope">ขอบเขต</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#controls">Controls</a>
+        <a href="#stack">Technology</a>
+        <a href="#roadmap">Roadmap</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-content">
+        <p class="eyebrow">Store Verification Before Maximo</p>
+        <h1 id="page-title">Barcode Scanner<br>Project Overview</h1>
+        <p class="hero-lead">Store ใช้ QR ตรวจสินค้าและตำแหน่งจริงก่อนยืนยัน ทุกคนเห็นสถานะเดียวกัน และระบบส่งเฉพาะรายการที่ตรวจครบแล้วเข้า Maximo</p>
+        <div class="hero-meta">
+          <span class="pill">Target: 31 Dec 2026</span>
+          <span class="pill">Internal Dev 2 คน + AI</span>
+          <span class="pill">Responsive Web / Offline</span>
+          <span class="pill">SQL Server 2008</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="metrics" aria-label="ตัวเลขสรุปโครงการ">
+      <div class="metric"><strong>3</strong><span>Transaction flows</span></div>
+      <div class="metric"><strong>3</strong><span>User roles</span></div>
+      <div class="metric"><strong>4 ชม.</strong><span>Offline lock สูงสุด</span></div>
+      <div class="metric"><strong>7 ปี</strong><span>Audit retention</span></div>
+    </div>
+
+    <section id="how-it-works">
+      <div class="section-head">
+        <div>
+          <span class="tag">STORE DAILY WORKFLOW</span>
+          <h2>Store ใช้งานอย่างไรในแต่ละวัน</h2>
+          <p>หน้าจอพาผู้ใช้ทำงานตามลำดับตั้งแต่เลือกเอกสารจนส่งเข้า Maximo โดยไม่ต้องจำขั้นตอนทางเทคนิค</p>
+        </div>
+      </div>
+      <div class="simple-flow">
+        <article class="simple-step">
+          <div class="step-top"><span class="step-no">1</span><h3>เข้าสู่ระบบ</h3></div>
+          <p>Login ด้วยบัญชีพนักงาน แล้วเลือก Site และคลังที่ต้องการทำงาน</p>
+        </article>
+        <article class="simple-step">
+          <div class="step-top"><span class="step-no">2</span><h3>เลือกงานที่รออยู่</h3></div>
+          <p>เลือกใบรับ PO, ใบรับคืน หรือใบเบิกจากรายการงานบนหน้าจอ</p>
+        </article>
+        <article class="simple-step">
+          <div class="step-top"><span class="step-no">3</span><h3>เตรียมฉลากสินค้า</h3></div>
+          <p>งานรับสินค้าใหม่ให้พิมพ์ QR และติดสินค้า ส่วนงานเบิกหรือรับคืนใช้ฉลากเดิม</p>
+        </article>
+        <article class="simple-step">
+          <div class="step-top"><span class="step-no">4</span><h3>สแกนตำแหน่งก่อน</h3></div>
+          <p>สแกน QR ของ Bin/Location เพื่อบอกระบบว่ากำลังทำงานกับสินค้าที่จุดใด</p>
+        </article>
+        <article class="simple-step">
+          <div class="step-top"><span class="step-no">5</span><h3>สแกนสินค้า</h3></div>
+          <p>สแกน QR ทีละรายการ ระบบรวมจำนวนและเทียบ Item, Lot, Stock และเอกสารให้อัตโนมัติ</p>
+        </article>
+        <article class="simple-step">
+          <div class="step-top"><span class="step-no">6</span><h3>จัดการรายการไม่ตรง</h3></div>
+          <p>ถ้าจำนวนขาด/เกินหรือ Location ไม่ตรง ระบบจะหยุดไว้และส่งให้ผู้มีสิทธิ์อนุมัติ</p>
+        </article>
+        <article class="simple-step">
+          <div class="step-top"><span class="step-no">7</span><h3>ยืนยันและติดตามผล</h3></div>
+          <p>เมื่อข้อมูลครบ ให้ยืนยันเอกสาร แล้วติดตามผลสำเร็จหรือข้อผิดพลาดจาก Maximo บน Dashboard</p>
+        </article>
+      </div>
+      <div class="flow-note">
+        <strong>เมื่อ Wi-Fi หลุด</strong>
+        <p>ยังสแกนต่อได้ครั้งละหนึ่งเอกสารไม่เกิน 4 ชั่วโมง เมื่อกลับมา Online ระบบจะตรวจ Stock และข้อมูลล่าสุดอีกครั้งก่อน Sync</p>
+      </div>
+    </section>
+
+    <section id="ifs-change">
+      <div class="section-head">
+        <div>
+          <span class="tag">IFS RECEIPT PROCESS</span>
+          <h2>จาก Workflow เดิม สู่การตรวจรับด้วย Barcode</h2>
+          <p>ระบบใหม่ไม่ได้แทนที่ IFS แต่เพิ่มขั้นตอนให้ Store ตรวจสินค้าและตำแหน่งจริงก่อนปล่อยรายการเข้า Maximo</p>
+        </div>
+      </div>
+
+      <div class="compare-grid">
+        <article class="compare-card">
+          <span class="tag">กระบวนการเดิม</span>
+          <h3>IFS ส่งข้อมูลต่อเข้า Maximo</h3>
+          <p>Store ทำรายการรับและ Inspect ใน IFS จากนั้นทำ Move In แล้ว Interface เดิมจึงส่งข้อมูลไปยัง Maximo Storeroom</p>
+          <ul class="compare-list">
+            <li>IFS เป็นระบบต้นทางของ PO และข้อมูลรับสินค้า</li>
+            <li>การยืนยันอาศัยข้อมูลและขั้นตอนใน IFS</li>
+            <li>ยังไม่มี QR ภายในบริษัทสำหรับติดตามสินค้าในขั้นตอนนี้</li>
+            <li>การติดตามผลหลังส่ง Maximo ยังต้องเพิ่มสถานะตอบกลับให้ชัดเจน</li>
+          </ul>
+        </article>
+
+        <article class="compare-card new">
+          <span class="tag">กระบวนการใหม่</span>
+          <h3>เพิ่ม Barcode Scanner เป็นด่านตรวจ</h3>
+          <p>IFS ส่งรายการที่รอตรวจรับให้ Store เปิดใน Barcode Scanner แล้วตรวจของจริงด้วย QR ก่อนส่งต่อ Maximo</p>
+          <ul class="compare-list">
+            <li>พิมพ์ QR มาตรฐานบริษัทและติดกับสินค้า</li>
+            <li>สแกน Bin/Location ก่อนสแกน Item</li>
+            <li>ระบบเทียบ Item, QTY และ Lot กับเอกสาร IFS</li>
+            <li>จำนวนหรือ Location ไม่ตรงต้องผ่าน Approval</li>
+            <li>ติดตามได้ตั้งแต่ Store ยืนยันจน Maximo Success/Error</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="change-banner">
+        <span class="arrow">+</span>
+        <p><strong>สิ่งที่เพิ่มเข้ามา:</strong> การตรวจของจริงด้วย QR, การควบคุม Location, Approval เมื่อข้อมูลไม่ตรง, การป้องกันรายการซ้ำ และสถานะตอบกลับจาก Maximo</p>
+      </div>
+
+      <div class="diagram-card">
+        <div class="diagram-title"><h3>Workflow เดิมเทียบกับ Workflow ใหม่</h3><span class="tag">Mermaid</span></div>
+        <pre class="mermaid">
+flowchart TB
+    subgraph CURRENT["Workflow เดิม"]
+        direction LR
+        C1["IFS\nPO / ข้อมูลรับสินค้า"] --> C2["Store รับและ Inspect\nใน IFS"]
+        C2 --> C3["Move In Transaction"]
+        C3 --> C4["Interface เดิม"]
+        C4 --> C5["Maximo Storeroom"]
+    end
+    subgraph NEW["Workflow ใหม่ — เพิ่ม Barcode Verification"]
+        direction LR
+        N1["IFS ส่งรายการ\nที่รอตรวจรับ"] --> N2["Barcode Scanner Inbox"]
+        N2 --> N3["Store เปิดเอกสาร\nและพิมพ์ QR"]
+        N3 --> N4["ติดฉลากสินค้า"]
+        N4 --> N5["สแกน Bin / Location\nแล้วสแกน Item"]
+        N5 --> N6["เทียบ Item · QTY · Lot\nกับเอกสาร IFS"]
+        N6 --> N7{"ข้อมูลตรง?"}
+        N7 -->|"ไม่ตรง"| N8["Supervisor / Manager\nอนุมัติข้อยกเว้น"]
+        N8 --> N9["Store ยืนยัน"]
+        N7 -->|"ตรง"| N9
+        N9 --> N10["Maximo Adapter\nSQL Staging"]
+        N10 --> N11["Maximo MIF"]
+        N11 -->|"Success / Error / Document No."| N10
+    end
+    C1 -.-> NOTE["IFS ยังคงเป็น Source of Truth\nBarcode Scanner เพิ่มจุดตรวจของจริงก่อน Maximo"]
+    NOTE -.-> N1
+        </pre>
+      </div>
+    </section>
+
+    <section id="scope">
+      <div class="section-head">
+        <div>
+          <span class="tag">งานที่รวมอยู่ในรุ่นแรก</span>
+          <h2>เริ่มจากงาน Store ที่ต้องใช้จริงทุกวัน</h2>
+          <p>รุ่นแรกครอบคลุมงานรับ เบิก และคืนสินค้าในหน้าจอเดียว ผู้ใช้ทำงานในรูปแบบเดียวกัน ส่วนระบบจะจัดการรายละเอียดของเอกสารต้นทางให้อยู่เบื้องหลัง</p>
+        </div>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <div class="number">01</div>
+          <h3>รับสินค้าตาม PO</h3>
+          <p>เปิดรายการที่รอตรวจรับจาก IFS พิมพ์ QR ติดสินค้า แล้วสแกนของจริงเทียบกับ PO ก่อนยืนยันรับ</p>
+        </article>
+        <article class="card">
+          <div class="number">02</div>
+          <h3>รับคืนหรือรับแบบไม่อ้าง PO</h3>
+          <p>รับรายการจาก WMS/INFOR หรือสร้างรายการเอง ใช้ QR เดิมเมื่อลูกค้าหรือหน่วยงานนำสินค้ากลับมาคืน</p>
+        </article>
+        <article class="card">
+          <div class="number">03</div>
+          <h3>เบิกสินค้า</h3>
+          <p>เปิดใบเบิกจากระบบต้นทางหรือสร้างเอง หากใช้ของเพียงบางส่วน สามารถแบ่งฉลากและพิมพ์ QR สำหรับยอดคงเหลือได้</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="section-head">
+        <div>
+          <span class="tag">SYSTEM VIEW</span>
+          <h2>Architecture Overview</h2>
+          <p>แยก Web UI, API, Database และ Integration Adapter ชัดเจน เพื่อรองรับ Stack เดิมและเปลี่ยนช่องทาง Maximo ภายหลังได้</p>
+        </div>
+      </div>
+      <div class="diagram-card">
+        <div class="diagram-title"><h3>Source → Store Verification → Maximo</h3><span class="tag">Mermaid</span></div>
+        <pre class="mermaid">
+flowchart LR
+    subgraph Sources["Source Systems"]
+        IFS["IFS / PO"]
+        WMS["WMS"]
+        INFOR["INFOR"]
+        MXREQ["Maximo Request"]
+        MANUAL["User-created"]
+    end
+    subgraph Core["Barcode Scanner System"]
+        INTAKE["Source Intake\nAPI / Staging"]
+        WEB["PHP 7\nResponsive Web / PWA"]
+        API["ASP.NET Web API 2\n.NET Framework 4.8"]
+        DB[("SQL Server 2008")]
+        JOB["Worker\nRetry · Email · Reconcile"]
+        AD["Active Directory"]
+    end
+    subgraph Devices["Store Devices"]
+        RK["CipherLab RK95"]
+        BT["Mobile + Bluetooth"]
+        USB["PC + USB Scanner"]
+        PRINT["Label Printer"]
+    end
+    subgraph MX["Maximo Integration"]
+        ADAPTER["Adapter"]
+        STG[("SQL Staging")]
+        MIF["Maximo MIF"]
+    end
+    IFS --> INTAKE
+    WMS --> INTAKE
+    INFOR --> INTAKE
+    MXREQ --> INTAKE
+    MANUAL --> API
+    INTAKE --> DB
+    RK --> WEB
+    BT --> WEB
+    USB --> WEB
+    WEB --> PRINT
+    WEB <--> API
+    API <--> DB
+    API <--> AD
+    JOB <--> DB
+    API --> ADAPTER
+    JOB --> ADAPTER
+    ADAPTER --> STG
+    STG --> MIF
+    MIF -->|"Status + Document No."| STG
+    STG --> JOB
+        </pre>
+      </div>
+    </section>
+
+    <section id="workflow">
+      <div class="section-head">
+        <div>
+          <span class="tag">STORE FLOW</span>
+          <h2>ตรวจของจริงก่อนส่งข้อมูล</h2>
+          <p>Location Scan เป็นจุดเริ่มต้นทุกครั้ง และเอกสารที่มีข้อยกเว้นจะถูกบล็อกจนกว่าจะอนุมัติครบ</p>
+        </div>
+      </div>
+      <div class="diagram-card">
+        <div class="diagram-title"><h3>Store Verification Workflow</h3><span class="tag">Mermaid</span></div>
+        <pre class="mermaid">
+flowchart TD
+    A["Source ส่งเอกสาร"] --> B["Store เปิดเอกสาร"]
+    B --> C{"Transaction"}
+    C -->|"PO Receipt"| D["พิมพ์ QR และติดสินค้า"]
+    C -->|"Non-PO / Return"| E["ใช้ QR เดิม / สร้างตามกติกา"]
+    C -->|"Issue"| F{"เบิกเต็มจำนวน?"}
+    F -->|"ไม่"| SPLIT["Split QR และพิมพ์ Child Labels"]
+    F -->|"ใช่"| G["สแกน Bin / Location"]
+    SPLIT --> G
+    D --> G
+    E --> G
+    G --> H["สแกน QR Item"]
+    H --> V["ตรวจ Item · QTY · Lot · Location · Stock"]
+    V --> X{"พบข้อยกเว้น?"}
+    X -->|"ขาด / เกิน / Location ไม่ตรง"| AP["Approval"]
+    AP --> DEC{"Approve?"}
+    DEC -->|"Reject"| FIX["กลับไปแก้"]
+    FIX --> G
+    DEC -->|"Approve"| FINAL["Final Revalidation"]
+    X -->|"ไม่พบ"| FINAL
+    FINAL --> READY["READY FOR MAXIMO"]
+    READY --> MIF["CLAIMED → PROCESSING"]
+    MIF --> RESULT{"Result"}
+    RESULT -->|"Success"| OK["Maximo Document No."]
+    RESULT -->|"Error"| ERR["Error / Retry / Reconcile"]
+        </pre>
+      </div>
+
+      <div class="diagram-card">
+        <div class="diagram-title"><h3>Document Status</h3><span class="tag">Mermaid</span></div>
+        <pre class="mermaid">
+stateDiagram-v2
+    [*] --> IMPORTED
+    IMPORTED --> IN_PROGRESS: Store เปิดเอกสาร
+    IN_PROGRESS --> READY_TO_CONFIRM
+    READY_TO_CONFIRM --> PENDING_APPROVAL: QTY / Location exception
+    READY_TO_CONFIRM --> READY_FOR_MAXIMO: Validation ผ่าน
+    PENDING_APPROVAL --> APPROVED: Approve
+    PENDING_APPROVAL --> REJECTED: Reject
+    REJECTED --> IN_PROGRESS: แก้ไข
+    APPROVED --> READY_FOR_MAXIMO
+    READY_FOR_MAXIMO --> IN_PROGRESS: Supervisor ยกเลิกก่อน Claim
+    READY_FOR_MAXIMO --> CLAIMED: Maximo Claim
+    CLAIMED --> PROCESSING
+    PROCESSING --> SUCCESS
+    PROCESSING --> ERROR_PENDING_CORRECTION
+    ERROR_PENDING_CORRECTION --> READY_FOR_MAXIMO: Retry ตามกติกา
+    SUCCESS --> [*]
+        </pre>
+      </div>
+    </section>
+
+    <section id="controls">
+      <div class="section-head">
+        <div>
+          <span class="tag">BUSINESS CONTROLS</span>
+          <h2>กติกาที่ระบบห้ามพลาด</h2>
+          <p>ทุก control ตรวจซ้ำที่ API และ Database ไม่พึ่งเฉพาะหน้าจอ Scanner</p>
+        </div>
+      </div>
+      <div class="rules">
+        <div class="rule safe"><strong>Location First</strong><p>ต้องสแกน Bin/Location ก่อน Item ทุกครั้ง เพื่อยืนยันตำแหน่งรับเข้า เบิก หรือคืน</p></div>
+        <div class="rule warn"><strong>QTY Variance Approval</strong><p>จำนวนขาดหรือเกินถูกบล็อก Operator ส่ง Supervisor; Supervisor ส่ง Manager</p></div>
+        <div class="rule"><strong>Atomic Split</strong><p>Parent 100 กลายเป็น Child 70 + 30 ใน Transaction เดียว และ Parent ใช้ซ้ำไม่ได้</p></div>
+        <div class="rule danger"><strong>No Duplicate</strong><p>Source, Scan, Sync, Retry และ Maximo staging มี Idempotency Key และ Unique Constraint</p></div>
+        <div class="rule"><strong>Offline Limit</strong><p>หนึ่งเครื่องถือได้หนึ่งเอกสาร Lock ไม่เกิน 4 ชั่วโมง และต้อง Revalidate ตอน Sync</p></div>
+        <div class="rule safe"><strong>Seven-year Audit</strong><p>เก็บผู้ทำ อุปกรณ์ ค่าเดิม/ใหม่ Approval, Retry และ Maximo response อย่างน้อย 7 ปี</p></div>
+      </div>
+
+      <div class="diagram-card" style="margin-top:14px">
+        <div class="diagram-title"><h3>Approval Hierarchy</h3><span class="tag">Mermaid</span></div>
+        <pre class="mermaid">
+flowchart LR
+    OP["Operator ทำรายการ"] --> OX{"Exception?"}
+    OX -->|"มี"| SUP["Supervisor Approve"]
+    OX -->|"ไม่มี"| PASS["ผ่าน Validation"]
+    SUPO["Supervisor ทำรายการ"] --> SX{"Exception?"}
+    SX -->|"มี"| MGR["Manager Approve"]
+    SX -->|"ไม่มี"| PASS
+    MGRO["Manager ทำรายการ"] --> MX{"Exception?"}
+    MX -->|"มี"| SELF["Manager Self-Approval\nพร้อม Audit Flag"]
+    MX -->|"ไม่มี"| PASS
+    SUP --> PASS
+    MGR --> PASS
+    SELF --> PASS
+    PASS --> SEND["ส่ง Maximo"]
+        </pre>
+      </div>
+    </section>
+
+    <section id="offline">
+      <div class="section-head">
+        <div>
+          <span class="tag">OFFLINE MODE</span>
+          <h2>ทำงานต่อได้เมื่อ Wi-Fi หลุด</h2>
+          <p>Offline ใช้กับทั้ง PO Receipt, Non-PO/Return และ Issue แต่จำกัดหนึ่งเอกสารต่อเครื่องเพื่อควบคุมความเสี่ยง Stock ชนกัน</p>
+        </div>
+      </div>
+      <div class="diagram-card">
+        <div class="diagram-title"><h3>Offline Lock & Sync</h3><span class="tag">Mermaid</span></div>
+        <pre class="mermaid">
+sequenceDiagram
+    actor Store
+    participant Device as Android / Mobile
+    participant API as .NET API
+    participant DB as SQL Server 2008
+    Store->>Device: เลือกเอกสาร Offline
+    Device->>API: ขอ Offline Lock
+    API->>DB: Lock User + Device สูงสุด 4 ชม.
+    DB-->>API: Lock Token + Version
+    API-->>Device: Offline Package
+    Note over Device: ถือได้ครั้งละ 1 เอกสาร
+    Store->>Device: สแกน Location และ QR
+    Device->>Device: เก็บ Events ใน IndexedDB
+    Device->>API: Sync Events เมื่อ Online
+    API->>DB: Revalidate Stock / Label / Location / Version
+    alt ผ่าน
+        API->>DB: Atomic Commit + Release Lock
+        API-->>Device: Sync Success
+    else Conflict / Expired
+        API-->>Device: ให้ตรวจสอบหรือขอ Approval
+    end
+        </pre>
+      </div>
+    </section>
+
+    <section id="stack">
+      <div class="section-head">
+        <div>
+          <span class="tag">LEGACY-COMPATIBLE</span>
+          <h2>Technology Stack</h2>
+          <p>เลือกส่วนประกอบให้รองรับ Infrastructure เดิม และวาง boundary สำหรับการเปลี่ยน Integration ในอนาคต</p>
+        </div>
+      </div>
+      <table class="stack-table">
+        <tbody>
+          <tr><th>Store Web UI</th><td>PHP 7 + Responsive HTML/CSS/JavaScript + PWA/IndexedDB สำหรับ Offline</td></tr>
+          <tr><th>Backend API</th><td>ASP.NET Web API 2 บน .NET Framework 4.8 และ IIS</td></tr>
+          <tr><th>Database</th><td>SQL Server 2008 พร้อม rowversion, unique constraints, atomic stored procedures และ archive plan</td></tr>
+          <tr><th>Authentication</th><td>Active Directory; Application RBAC แยก Operator, Supervisor และ Manager ตาม Site/Storeroom</td></tr>
+          <tr><th>Scanning</th><td>Keyboard Wedge รองรับ CipherLab RK95, Bluetooth Scanner และ USB Scanner</td></tr>
+          <tr><th>Label</th><td>QR ภายในบริษัท แสดง Item, Name, QTY/UOM, Lot, PO, วันที่รับ และ Location; พิมพ์ผ่าน Browser Dialog</td></tr>
+          <tr><th>Maximo</th><td>Adapter → SQL Temp/Staging → Maximo Integration Framework พร้อม CLAIMED/SUCCESS/ERROR response</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="roadmap">
+      <div class="section-head">
+        <div>
+          <span class="tag">DELIVERY PLAN</span>
+          <h2>Roadmap สู่ Go-live</h2>
+          <p>เริ่มจาก POC บนอุปกรณ์จริงแล้วเดินเป็น Vertical Slice ลดความเสี่ยงของทีม Dev 2 คน</p>
+        </div>
+      </div>
+      <div class="phases">
+        <article class="phase"><div class="phase-code">Phase 0</div><h3>Contract & Device Spike</h3><p>AD Login, Keyboard Wedge, QR Print, PWA Offline และ Source/Maximo contract</p></article>
+        <article class="phase"><div class="phase-code">Phase 1</div><h3>PO Vertical Slice</h3><p>Source Intake → PO Inbox → Print → Scan → Confirm → Mock Maximo</p></article>
+        <article class="phase"><div class="phase-code">Phase 2</div><h3>Issue, Return & Split</h3><p>Label lifecycle, Parent–Child lineage และ transaction ทั้งสามประเภท</p></article>
+        <article class="phase"><div class="phase-code">Phase 3</div><h3>Approval & Concurrency</h3><p>Approval hierarchy, Email, Dashboard และ multi-user online scan</p></article>
+        <article class="phase"><div class="phase-code">Phase 4</div><h3>Offline Mode</h3><p>Document lock, IndexedDB, 4-hour expiry, idempotent sync และ conflict handling</p></article>
+        <article class="phase"><div class="phase-code">Phase 5</div><h3>Maximo & Hardening</h3><p>Real staging adapter, status response, retry/reconcile, security และ load tests</p></article>
+        <article class="phase"><div class="phase-code">Phase 6</div><h3>Pilot & Go-live</h3><p>Training, pilot Storeroom, backup, deployment, smoke test และ hypercare</p></article>
+      </div>
+    </section>
+
+    <section>
+      <div class="notice">
+        <strong>Decision Gate สำคัญ</strong>
+        ก่อนจบ Phase 0 ต้องยืนยันรุ่น Browser ของ RK95, AD Login, ขนาดฉลาก/Printer, Source Contract และวิธีที่ Maximo Update สถานะ CLAIMED/SUCCESS/ERROR กลับตารางกลาง
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Barcode Scanner Project Overview · อ้างอิง PRD และ Implementation Plan วันที่ 14 สิงหาคม 2026 · Mermaid source อยู่ในไฟล์ mermaid_diagrams.md
+  </footer>
+
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+    mermaid.initialize({
+      startOnLoad: true,
+      securityLevel: "strict",
+      theme: "base",
+      fontFamily: "Leelawadee UI, Tahoma, Segoe UI, sans-serif",
+      themeVariables: {
+        primaryColor: "#eaf2fa",
+        primaryTextColor: "#16324f",
+        primaryBorderColor: "#2563a6",
+        lineColor: "#5d6b78",
+        secondaryColor: "#e8f5ef",
+        tertiaryColor: "#fff4df",
+        clusterBkg: "#f4f7f9",
+        clusterBorder: "#b9c9d5",
+        edgeLabelBackground: "#ffffff",
+        fontSize: "14px"
+      },
+      flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: true },
+      sequence: { useMaxWidth: true, wrap: true },
+      state: { useMaxWidth: true }
+    });
+  </script>
+</body>
+</html>
